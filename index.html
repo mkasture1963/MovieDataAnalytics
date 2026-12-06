@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI-Assisted Interactive Data Analytics Module — Movie Dataset | Prof. Madhukar Kasture</title>
+<style>
+  :root {
+    /* FREEZE INSTRUCTION-01: Exact sampled colors from image_f93043.jpg */
+    --bg-primary: #181132;
+    --bg-dominant: #160d38;
+    --bg-deep: #0d092c;
+    --bg-edge: #130618;
+    --bg-card: rgba(24, 17, 50, 0.86);
+    --bg-glass: rgba(34, 24, 72, 0.62);
+    --border-soft: rgba(165, 180, 252, 0.22);
+    --border-glow: rgba(245, 196, 81, 0.45);
+    --text-main: #f3f4ff;
+    --text-muted: #b8bce0;
+    --accent-gold: #f5c451;
+    --accent-cyan: #38bdf8;
+    --accent-emerald: #34d399;
+    --accent-coral: #fb7185;
+    --accent-violet: #a78bfa;
+    --shadow-card: 0 14px 36px rgba(5, 3, 20, 0.55);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(22, 13, 56, 0.95) 0%, transparent 55%),
+      radial-gradient(circle at 85% 80%, rgba(19, 6, 24, 0.95) 0%, transparent 55%),
+      linear-gradient(145deg, #181132 0%, #160d38 48%, #0d092c 100%);
+    background-attachment: fixed;
+    color: var(--text-main);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  /* Top Navigation Header */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(24, 17, 50, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-lamp {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f5c451, #fb7185);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    box-shadow: 0 0 18px rgba(245, 196, 81, 0.45);
+  }
+  .brand-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #fff;
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--accent-gold);
+    letter-spacing: 0.4px;
+  }
+
+  nav.screen-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  nav.screen-nav button {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border: 1px solid var(--border-soft);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  nav.screen-nav button:hover {
+    color: #fff;
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.14);
+  }
+  nav.screen-nav button.active {
+    background: linear-gradient(135deg, var(--accent-gold), #f59e0b);
+    color: #160d38;
+    border-color: transparent;
+    box-shadow: 0 0 14px rgba(245, 196, 81, 0.4);
+  }
+
+  /* Instrumental Audio Bar */
+  .audio-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(13, 9, 44, 0.85);
+    border: 1px solid var(--border-glow);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  .audio-btn {
+    background: var(--accent-gold);
+    color: #160d38;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .audio-select {
+    background: transparent;
+    color: var(--text-main);
+    border: none;
+    font-size: 0.73rem;
+    outline: none;
+    cursor: pointer;
+  }
+  .audio-select option { background: #181132; color: #fff; }
+  .audio-vol {
+    width: 58px;
+    accent-color: var(--accent-gold);
+    cursor: pointer;
+  }
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .eq-bars span {
+    width: 2.5px;
+    height: 4px;
+    background: var(--accent-emerald);
+    border-radius: 2px;
+    transition: height 0.2s;
+  }
+  .eq-bars.playing span:nth-child(1) { animation: eq 0.8s infinite alternate; }
+  .eq-bars.playing span:nth-child(2) { animation: eq 0.6s 0.2s infinite alternate; }
+  .eq-bars.playing span:nth-child(3) { animation: eq 0.9s 0.1s infinite alternate; }
+  @keyframes eq { from { height: 3px; } to { height: 12px; } }
+
+  /* Main Container & Screens */
+  main.stage {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 20px 18px 80px;
+  }
+
+  section.screen {
+    display: none;
+    animation: fadeSlide 0.35s ease;
+    background-color: var(--bg-primary);
+    border-radius: 18px;
+    padding: 6px 2px;
+  }
+  section.screen.active { display: block; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Reusable Cards & Typography */
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(22, 13, 56, 0.96), rgba(35, 22, 82, 0.88));
+    border: 1px solid var(--border-glow);
+    border-radius: 18px;
+    padding: 22px 26px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-banner::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 196, 81, 0.16), transparent 70%);
+    pointer-events: none;
+  }
+
+  .dev-ribbon {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: rgba(245, 196, 81, 0.12);
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-top: 12px;
+  }
+  .dev-badge {
+    background: var(--accent-gold);
+    color: #160d38;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .dev-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .dev-cred {
+    font-size: 0.85rem;
+    color: #fde68a;
+    font-weight: 500;
+  }
+
+  h1.screen-title {
+    font-size: clamp(1.35rem, 2.3vw, 2rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .screen-subtitle {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    max-width: 960px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-globe { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 18px; align-items: stretch; }
+
+  @media (max-width: 1024px) {
+    .grid-globe, .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .grid-globe, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .card h2 {
+    font-size: 1.06rem;
+    color: var(--accent-gold);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h3 {
+    font-size: 0.95rem;
+    color: var(--accent-cyan);
+    margin: 10px 0 6px;
+  }
+
+  .kpi-card {
+    background: linear-gradient(155deg, rgba(32, 22, 70, 0.9), rgba(22, 13, 56, 0.95));
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .kpi-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .kpi-val { font-size: 1.55rem; font-weight: 800; color: #fff; margin: 4px 0 2px; }
+  .kpi-note { font-size: 0.76rem; color: var(--accent-emerald); }
+
+  /* Globe Specific */
+  .globe-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 490px;
+    background: radial-gradient(circle at center, rgba(56, 189, 248, 0.11), rgba(24, 17, 50, 0.92) 68%);
+    border-radius: 16px;
+    border: 1px solid var(--border-soft);
+    overflow: hidden;
+    padding: 12px;
+  }
+  #globeCanvas {
+    width: 100%;
+    max-width: 560px;
+    height: 460px;
+    cursor: grab;
+    display: block;
+  }
+  #globeCanvas:active { cursor: grabbing; }
+  .globe-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .pill-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pill-btn:hover, .pill-btn.active {
+    background: var(--accent-cyan);
+    color: #160d38;
+    border-color: transparent;
+  }
+
+  .globe-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(13, 9, 44, 0.96);
+    border: 1px solid var(--accent-gold);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.78rem;
+    color: #fff;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    display: none;
+    z-index: 20;
+    min-width: 195px;
+  }
+
+  .country-list-scroll {
+    max-height: 360px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    padding-right: 4px;
+  }
+  .flag-chip {
+    background: rgba(24, 17, 50, 0.9);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .flag-chip:hover, .flag-chip.selected {
+    border-color: var(--accent-gold);
+    background: rgba(245, 196, 81, 0.15);
+    transform: translateY(-1px);
+  }
+  .flag-emoji { font-size: 1.35rem; line-height: 1; }
+  .flag-meta { font-size: 0.75rem; line-height: 1.25; }
+  .flag-meta strong { display: block; color: #fff; }
+  .flag-meta span { color: var(--text-muted); }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: rgba(13, 9, 44, 0.85);
+    color: #fff;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent-cyan); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin-top: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  th, td {
+    padding: 9px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(165, 180, 252, 0.14);
+  }
+  th {
+    background: rgba(13, 9, 44, 0.85);
+    color: var(--accent-gold);
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+  }
+  tr:hover td { background: rgba(56, 189, 248, 0.08); }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .tag-ok { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+  .tag-warn { background: rgba(245, 196, 81, 0.2); color: #fde68a; }
+  .tag-alert { background: rgba(251, 113, 133, 0.2); color: #fda4af; }
+  .tag-info { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+
+  /* Canvas Charts */
+  canvas.chart-canvas {
+    width: 100%;
+    height: 290px;
+    background: rgba(13, 9, 44, 0.55);
+    border-radius: 12px;
+    border: 1px solid rgba(165, 180, 252, 0.14);
+    display: block;
+  }
+
+  /* Roadmap & Workflow Steps */
+  .step-card {
+    background: rgba(24, 17, 50, 0.9);
+    border: 1px solid var(--border-soft);
+    border-left: 4px solid var(--accent-gold);
+    border-radius: 12px;
+    padding: 15px 16px;
+    margin-bottom: 12px;
+  }
+  .step-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .step-num {
+    background: var(--accent-gold);
+    color: #160d38;
+    font-weight: 800;
+    font-size: 0.74rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  pre.code-box {
+    background: #0d092c;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.78rem;
+    color: #bae6fd;
+    overflow-x: auto;
+    margin-top: 8px;
+    font-family: Consolas, "Courier New", monospace;
+  }
+
+  /* Universal Lab Lamp Drop Zone */
+  .drop-zone {
+    border: 2px dashed var(--accent-gold);
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    background: rgba(245, 196, 81, 0.06);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    background: rgba(245, 196, 81, 0.16);
+    transform: scale(1.005);
+  }
+
+  /* AI Mentor Drawer */
+  .ai-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 68px;
+    z-index: 120;
+    background: linear-gradient(135deg, var(--accent-cyan), #6366f1);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+  .ai-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 118px;
+    width: min(380px, calc(100vw - 32px));
+    max-height: 480px;
+    background: #160d38;
+    border: 1px solid var(--accent-cyan);
+    border-radius: 16px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
+    display: none;
+    flex-direction: column;
+    z-index: 125;
+    overflow: hidden;
+  }
+  .ai-panel.open { display: flex; }
+  .ai-head {
+    padding: 12px 14px;
+    background: rgba(56, 189, 248, 0.16);
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .ai-messages {
+    padding: 12px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 0.82rem;
+  }
+  .ai-msg {
+    padding: 9px 11px;
+    border-radius: 10px;
+    max-width: 92%;
+  }
+  .ai-msg.bot { background: rgba(255, 255, 255, 0.08); align-self: flex-start; border-left: 3px solid var(--accent-gold); }
+  .ai-msg.user { background: rgba(56, 189, 248, 0.22); align-self: flex-end; }
+  .ai-input-row {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    border-top: 1px solid var(--border-soft);
+    background: #0d092c;
+  }
+  .ai-input-row input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: #fff;
+    font-size: 0.82rem;
+  }
+
+  /* Bottom Screen Footer Controls */
+  footer.pager {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(22, 13, 56, 0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border-soft);
+    padding: 9px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 95;
+    font-size: 0.8rem;
+  }
+  .pager-btn {
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .pager-btn:hover { background: var(--accent-gold); color: #160d38; }
+
+  /* Gratitude Card */
+  .gratitude-box {
+    background: linear-gradient(155deg, rgba(24, 17, 50, 0.96), rgba(38, 24, 86, 0.92));
+    border: 1.5px solid var(--accent-gold);
+    border-radius: 20px;
+    padding: 32px 28px;
+    max-width: 920px;
+    margin: 10px auto;
+    text-align: center;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.6);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 22px 0;
+  }
+  .contact-card {
+    background: rgba(13, 9, 44, 0.85);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .contact-card a {
+    color: var(--accent-gold);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1rem;
+  }
+  .contact-card a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-lamp" title="Guiding Lamp for Data Analytics Laboratory">🪔</div>
+    <div>
+      <div class="brand-title">AI-Assisted Data Analytics Module: Movie Dataset</div>
+      <div class="brand-sub">Frozen XLSX (5,042 Films • 26 Features • 1916–2016) • Bg #181132</div>
+    </div>
+  </div>
+
+  <nav class="screen-nav" id="screenNav">
+    <button class="active" data-screen="0">1. Global Flags Globe</button>
+    <button data-screen="1">2. Dataset &amp; Decade Insights</button>
+    <button data-screen="2">3. Hidden Features Lab</button>
+    <button data-screen="3">4. Aspirant Roadmap</button>
+    <button data-screen="4">5. Faculty Teaching Workflow</button>
+    <button data-screen="5">6. Universal Lab Lamp</button>
+    <button data-screen="6">7. Gratitude &amp; Feedback</button>
+  </nav>
+
+  <div class="audio-controls" title="Built-in Instrumental Background Track">
+    <button class="audio-btn" id="audioToggle">▶ Play Music</button>
+    <div class="eq-bars" id="eqBars"><span></span><span></span><span></span></div>
+    <select class="audio-select" id="trackMood" aria-label="Instrumental Style">
+      <option value="piano">Serene Piano &amp; Pad</option>
+      <option value="harp">Academic Lo-Fi Harp</option>
+      <option value="cosmic">Cosmic Strings</option>
+    </select>
+    <input class="audio-vol" id="audioVol" type="range" min="0" max="1" step="0.05" value="0.35" title="Volume" />
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- =========================================================
+       SCREEN 01: ANIMATED WORLD GLOBE WITH ALL COUNTRY FLAGS
+       + DEVELOPER HIGHLIGHT (PROF. MADHUKAR KASTURE)
+       ========================================================= -->
+  <section class="screen active" id="screen-0">
+    <div class="hero-banner">
+      <h1 class="screen-title">🌍 Screen-01: Global Cinema Footprint — All Country Flags on Animated World Globe</h1>
+      <p class="screen-subtitle">
+        Explore all <strong>63 geographic countries &amp; territories</strong> (plus 2 data-hygiene anomalies flagged for lab study) from the frozen <strong>Movie_Data.xlsx</strong> dataset (5,042 records across 1916–2016). Drag the globe to rotate, click any country flag pin, or search below to inspect verified national cinema metrics.
+      </p>
+      <div class="dev-ribbon">
+        <span class="dev-badge">Module Developer</span>
+        <div>
+          <div class="dev-name">Prof. Madhukar Kasture</div>
+          <div class="dev-cred">AI Expert • Professor Emeritus, Department of Mathematics, JSPM University Pune</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-globe">
+      <div class="globe-wrap">
+        <canvas id="globeCanvas" width="560" height="460"></canvas>
+        <div class="globe-tooltip" id="globeTooltip"></div>
+        <div class="globe-toolbar">
+          <button class="pill-btn active" id="toggleSpin">⏸ Pause Rotation</button>
+          <button class="pill-btn" id="resetGlobe">🧭 Reset View</button>
+          <button class="pill-btn" id="focusIndia">🇮🇳 Focus India</button>
+          <button class="pill-btn" id="focusUSA">🇺🇸 Focus USA</button>
+          <button class="pill-btn" id="focusEurope">🇪🇺 Focus Europe</button>
+          <button class="pill-btn" id="focusAsia">🌏 Focus Asia</button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <h2>🚩 Selected Country Analytics Spotlight</h2>
+        <div id="countrySpotlight" style="background:rgba(13,9,44,0.82); border:1px solid var(--border-glow); border-radius:12px; padding:14px;">
+          <!-- Populated dynamically -->
+        </div>
+
+        <h2 style="margin-top:4px;">🌐 All 63 Country Flags in Movie_Data.xlsx</h2>
+        <input class="search-input" id="countrySearch" type="text" placeholder="Search country (e.g., India, USA, Japan, Iran, Brazil)..." />
+        <div class="country-list-scroll" id="countryFlagList"></div>
+
+        <div style="font-size:0.76rem; color:#fda4af; background:rgba(251,113,133,0.12); border:1px solid rgba(251,113,133,0.3); border-radius:10px; padding:9px 11px;">
+          <strong>🔬 Lab Data-Cleaning Note:</strong> <code>All_Dataset</code> lists <strong>65 unique Country strings</strong>: 63 mapped nations/territories (including historical <em>Soviet Union</em> [1] &amp; <em>West Germany</em> [3]) plus <strong>2 invalid scraped values</strong> (<code>"Official site"</code> [1], <code>"New Line"</code> [1]) and <strong>4 nulls</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 02: DATASET OVERVIEW & DECADE/ERA INSIGHTS
+       ========================================================= -->
+  <section class="screen" id="screen-1">
+    <div class="hero-banner">
+      <h1 class="screen-title">📊 Screen-02: Frozen Movie_Data.xlsx — Comprehensive Multi-Sheet &amp; Decade Insights</h1>
+      <p class="screen-subtitle">
+        Verified statistical synthesis across all 4 worksheets (<code>All_Dataset</code>, <code>1900s</code>, <code>2000s</code>, <code>2010s</code>), tracking a century of cinema from 1916 to 2016.
+      </p>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:16px;">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Records (All_Dataset)</div>
+        <div class="kpi-val">5,042</div>
+        <div class="kpi-note">26 Features • 4 Worksheets</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Temporal Span</div>
+        <div class="kpi-val">1916–2016</div>
+        <div class="kpi-note">Median Year: 2005 (107 missing)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Duplicate Audit</div>
+        <div class="kpi-val">45 Exact</div>
+        <div class="kpi-note">127 Dup Titles • 124 Title+Year</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">2010s Facebook Surge</div>
+        <div class="kpi-val">19,259</div>
+        <div class="kpi-note">Avg Movie Likes (7.9× vs 2000s)</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h2>📈 Movie Volume &amp; Average IMDB Score by Decade (1910s–2010s)</h2>
+        <canvas class="chart-canvas" id="decadeChart"></canvas>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+          <strong>Insight:</strong> Output exploded from 15 films (1930s) to 2,100 (2000s), while average IMDB score declined monotonically from <strong>7.69 (1930s)</strong> to <strong>6.25 (2010s)</strong> — a classic <em>survivorship bias</em> effect where only iconic older classics enter modern databases.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>💰 Mean vs. Median Budget &amp; Gross Earnings by Decade (Skewness Lab)</h2>
+        <canvas class="chart-canvas" id="financeChart"></canvas>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+          <strong>Insight:</strong> In the 2000s, Mean Budget ($47.61M) is more than double Median Budget ($23.00M), proving extreme right-skewness driven by blockbusters and unnormalized foreign currencies. Always teach <strong>median + IQR</strong> alongside mean!
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🗂️ Worksheet Architecture &amp; Decade Statistical Ledger</h2>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div style="background:rgba(13,9,44,0.75); padding:10px 12px; border-radius:10px; border:1px solid var(--border-soft);">
+          <strong>Sheet 1: <code>1900s</code></strong><br/><span style="font-size:0.78rem; color:var(--text-muted);">1,339 rows × 25 cols (1,338 films + 1 blank row)</span>
+        </div>
+        <div style="background:rgba(13,9,44,0.75); padding:10px 12px; border-radius:10px; border:1px solid var(--border-soft);">
+          <strong>Sheet 2: <code>All_Dataset</code></strong><br/><span style="font-size:0.78rem; color:var(--text-muted);">5,042 rows × 26 cols (includes <code>Growth</code>)</span>
+        </div>
+        <div style="background:rgba(13,9,44,0.75); padding:10px 12px; border-radius:10px; border:1px solid var(--border-soft);">
+          <strong>Sheet 3: <code>2000s</code></strong><br/><span style="font-size:0.78rem; color:var(--text-muted);">2,100 rows × 25 cols (0 missing Year)</span>
+        </div>
+        <div style="background:rgba(13,9,44,0.75); padding:10px 12px; border-radius:10px; border:1px solid var(--border-soft);">
+          <strong>Sheet 4: <code>2010s</code></strong><br/><span style="font-size:0.78rem; color:var(--text-muted);">1,604 rows × 25 cols (includes 107 missing Year)</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="decadeTable">
+          <thead>
+            <tr>
+              <th>Decade</th>
+              <th>Movies</th>
+              <th>Avg IMDB</th>
+              <th>Avg Duration (min)</th>
+              <th>Avg Budget</th>
+              <th>Median Budget</th>
+              <th>Avg Gross</th>
+              <th>Median Gross</th>
+              <th>Avg User Votes</th>
+              <th>Avg FB Movie Likes</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 03: ANALYTICS ON FEATURES NOT CONSIDERED SO FAR
+       ========================================================= -->
+  <section class="screen" id="screen-2">
+    <div class="hero-banner">
+      <h1 class="screen-title">🔬 Screen-03: Analytics on Features Not Considered So Far (All 26 Features Audited)</h1>
+      <p class="screen-subtitle">
+        Most introductory movie tutorials only examine <em>Budget, Gross, Genres, and IMDB Score</em>. Below is a forensic deep dive into the <strong>overlooked columns</strong> — <code>Growth</code>, <code>Aspect Ratio</code>, <code>Facenumber in posters</code>, the 6-column <code>Facebook Likes</code> ecosystem, <code>Reviews by Crtiics</code>, currency anomalies, and the full 26-column missingness matrix.
+      </p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="card">
+        <h2>🧭 1. Hidden Feature: <code>Growth</code></h2>
+        <p style="font-size:0.83rem; color:var(--text-muted);">Present ONLY in <code>All_Dataset</code> (absent in decade sheets), segmenting cinema into 3 historical growth regimes:</p>
+        <ul style="margin:10px 0 0 18px; font-size:0.83rem;">
+          <li><strong>Low (1916–1965):</strong> 116 films (2.30%) — Classic studio &amp; silent era.</li>
+          <li><strong>Medium (1966–1985):</strong> 314 films (6.23%) — New Hollywood transition.</li>
+          <li><strong>High (1986–2016):</strong> 4,505 films (89.35%) — Multiplex &amp; digital boom.</li>
+          <li><strong>Missing (NaN):</strong> 107 films (2.12%) — 100% coupled to missing <code>Year</code> (mostly TV series scraped without release year).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>💱 2. Hidden Anomaly: Unnormalized Local Currencies</h2>
+        <p style="font-size:0.83rem; color:var(--text-muted);">Raw <code>Budget</code> averages expose severe unit-mixing across nations — a vital lesson before running regressions:</p>
+        <ul style="margin:10px 0 0 18px; font-size:0.83rem;">
+          <li><strong>South Korea (14 films):</strong> Avg Budget <strong>1,383.96M</strong> (KRW!) vs Gross 2.23M.</li>
+          <li><strong>Hungary (2 films):</strong> Avg Budget <strong>1,260.00M</strong> (HUF!) vs Gross 11.69M.</li>
+          <li><strong>Japan (23 films):</strong> Avg Budget <strong>350.60M</strong> (JPY!) vs Gross 33.55M.</li>
+          <li><strong>Thailand (5 films):</strong> Avg Budget <strong>227.25M</strong> (THB!) vs Gross 2.60M.</li>
+          <li><strong>India (34 films):</strong> Avg Budget <strong>97.97M</strong> (INR!) vs Gross 2.12M &amp; Avg Duration <strong>139.4 min</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>📱 3. Social Signals, Posters &amp; Aspect Ratio</h2>
+        <ul style="margin:6px 0 0 18px; font-size:0.83rem;">
+          <li><strong>6 Facebook Features:</strong> Director, Actor 1/2/3, Cast Total, and Movie Likes. <code>Facebook likes - Movie</code> jumped from <strong>2,426</strong> (2000s) to <strong>19,259</strong> (2010s), showing strong temporal confounding!</li>
+          <li><strong><code>Aspect Ratio</code> (328 nulls):</strong> Traces cinema engineering from <code>1.20 / 1.33 / 1.37</code> (1916–1940s Academy ratio) to <code>1.85 / 2.35</code> widescreen.</li>
+          <li><strong><code>Facenumber in posters</code> (13 nulls):</strong> Visual marketing metric (0 to 8+ faces, e.g., <em>The Broadway Melody</em> = 8 faces) ideal for testing visual clutter vs. box-office conversion.</li>
+          <li><strong>Schema Hygiene Bug:</strong> Column 25 is literally spelled <code>Reviews by Crtiics</code> — teaches strict column-name validation!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h2>🧩 Missing Data Profile Across Overlooked &amp; Core Columns</h2>
+        <canvas class="chart-canvas" id="missingChart"></canvas>
+      </div>
+      <div class="card">
+        <h2>🚀 Digital Social Signal Explosion (Avg Facebook Movie Likes by Decade)</h2>
+        <canvas class="chart-canvas" id="fbChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Complete 26-Feature Data Dictionary, Missingness Audit &amp; Analytical Role</h2>
+      <input class="search-input" id="featureSearch" type="text" placeholder="Filter 26 features by name, role, or status (e.g., Facebook, Missing, Anomaly)..." />
+      <div class="table-wrap" style="max-height:380px;">
+        <table id="featureTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Feature Name (Exact Raw Schema)</th>
+              <th>Data Type</th>
+              <th>Null Count</th>
+              <th>Null %</th>
+              <th>Priority / Status</th>
+              <th>Lab Analytical Insight</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 04: ROADMAP FOR DATA ANALYST ASPIRANTS
+       ========================================================= -->
+  <section class="screen" id="screen-3">
+    <div class="hero-banner">
+      <h1 class="screen-title">🗺️ Screen-04: Interactive Career &amp; Skill Roadmap for Data Analyst Aspirants</h1>
+      <p class="screen-subtitle">
+        A structured 6-milestone progression from beginner to job-ready Data Analyst — anchored with hands-on milestones directly using <strong>Movie_Data.xlsx</strong>. Track your progress interactively below.
+      </p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">🎯 Your Personal Readiness Progress</h2>
+        <span id="roadmapScore" class="tag tag-ok" style="font-size:0.84rem; padding:5px 12px;">0 / 6 Milestones Completed (0%)</span>
+      </div>
+      <div style="width:100%; height:10px; background:#0d092c; border-radius:999px; overflow:hidden; margin-top:10px;">
+        <div id="roadmapBar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--accent-cyan), var(--accent-gold)); transition:width 0.3s;"></div>
+      </div>
+    </div>
+
+    <div id="roadmapContainer"></div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 05: FACULTY TEACHING WORKFLOW & LAB PEDAGOGY
+       ========================================================= -->
+  <section class="screen" id="screen-4">
+    <div class="hero-banner">
+      <h1 class="screen-title">🎓 Screen-05: 8-Step Data Analytics Workflow &amp; Faculty Teaching Guide</h1>
+      <p class="screen-subtitle">
+        Designed for university faculty conducting lectures and laboratory sessions. Each step pairs conceptual objectives, live classroom discussion prompts, verified Python/Pandas lab code for <code>Movie_Data.xlsx</code>, and student evaluation rubrics.
+      </p>
+    </div>
+
+    <div class="grid-2" id="workflowGrid"></div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 06: UNIVERSAL LAB LAMP (ANY SIZE & DIMENSIONS)
+       ========================================================= -->
+  <section class="screen" id="screen-5">
+    <div class="hero-banner">
+      <h1 class="screen-title">🪔 Screen-06: Guiding Lamp for Any Data Analytics Laboratory (Any Size &amp; Dimensions)</h1>
+      <p class="screen-subtitle">
+        Upload <strong>any CSV or TSV dataset</strong> of any dimensions right here in your browser (100% client-side, zero data leaves your computer) — or click <em>Load Frozen Movie Sample</em> — to automatically generate schema profiling, missingness diagnostics, descriptive statistics, and automated cleaning recommendations.
+      </p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="drop-zone" id="dropZone">
+        <div style="font-size:2.2rem; margin-bottom:6px;">🪔 📂</div>
+        <div style="font-size:1.05rem; font-weight:700; color:#fff;">Drop any CSV / TSV file here, or click to browse</div>
+        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Instant laboratory diagnostics: Row/Column dimensions, Type Inference, Null Audit, Numeric Stats (Min/Mean/Median/Max/Std), Top Categories &amp; Lab Recommendations</div>
+        <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt" style="display:none;" />
+        <div style="margin-top:14px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button class="pill-btn active" id="browseBtn" type="button">📁 Choose File</button>
+          <button class="pill-btn" id="loadSampleBtn" type="button">🎬 Run Demo on Movie_Data Country Summary (65×6)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="lampResults" style="display:none;">
+      <div class="grid-4" id="lampKpis" style="margin-bottom:16px;"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <h2>⚡ Automated Laboratory Action Plan (Guiding Lamp Checklist)</h2>
+        <div id="lampAdvice" style="font-size:0.86rem;"></div>
+      </div>
+      <div class="card">
+        <h2>📐 Column-by-Column Dimensional Profiler</h2>
+        <div class="table-wrap" style="max-height:420px;">
+          <table id="lampTable">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>Inferred Type</th>
+                <th>Non-Null</th>
+                <th>Missing</th>
+                <th>Missing %</th>
+                <th>Unique</th>
+                <th>Summary / Key Statistics</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 07: GRATITUDE & KIND APPEAL
+       ========================================================= -->
+  <section class="screen" id="screen-6">
+    <div class="gratitude-box">
+      <div style="font-size:2.6rem; margin-bottom:10px;">🙏✨</div>
+      <h1 class="screen-title" style="color:var(--accent-gold); margin-bottom:12px;">Heartfelt Gratitude &amp; Kind Appeal</h1>
+      <p style="font-size:1.02rem; color:#f3f4ff; max-width:760px; margin:0 auto 14px;">
+        We extend our sincere gratitude to all students, aspiring data analysts, faculty members, researchers, and academic collaborators who explored this <strong>AI-Assisted Interactive Data Analytics Module on the Movie Dataset</strong>. May this module serve as a bright, guiding lamp in every Data Analytics laboratory—empowering learners to explore datasets of any size and dimension with mathematical rigor, curiosity, and confidence.
+      </p>
+      <p style="font-size:0.95rem; color:#fde68a; max-width:760px; margin:0 auto 20px;">
+        We warmly and humbly appeal to all readers to share your valuable <strong>suggestions, opinions, views, critical comments, additions, deletions, and appreciations</strong> so that this educational initiative can continue to evolve for the benefit of the academic community.
+      </p>
+
+      <div style="background:rgba(245,196,81,0.12); border:1px solid var(--accent-gold); border-radius:14px; padding:16px; margin:18px auto; max-width:680px;">
+        <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; color:var(--accent-gold); font-weight:700;">Conceptualized &amp; Developed By</div>
+        <div style="font-size:1.3rem; font-weight:800; color:#fff; margin:4px 0;">Prof. Madhukar Kasture</div>
+        <div style="font-size:0.92rem; color:#e0e7ff;">AI Expert • Professor Emeritus, Department of Mathematics<br/>JSPM University, Pune</div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div style="font-size:1.6rem; margin-bottom:6px;">📧</div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">Submit Feedback &amp; Suggestions via Email</div>
+          <a href="mailto:mkasture1963@gmail.com?subject=Feedback%20on%20Movie%20Data%20Analytics%20Interactive%20Module">mkasture1963@gmail.com</a>
+          <div style="margin-top:10px;">
+            <button class="pill-btn" onclick="copyText('mkasture1963@gmail.com', this)">📋 Copy Email</button>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div style="font-size:1.6rem; margin-bottom:6px;">📱</div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">Call or Message on WhatsApp (WA)</div>
+          <a href="tel:+917588170180">+91 7588170180</a>
+          <div style="margin-top:10px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <a class="pill-btn active" style="text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/917588170180?text=Namaste%20Prof.%20Madhukar%20Kasture%2C%20I%20would%20like%20to%20share%20my%20feedback%20on%20the%20Movie%20Data%20Analytics%20Interactive%20Module.">💬 WhatsApp</a>
+            <button class="pill-btn" onclick="copyText('7588170180', this)">📋 Copy Number</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:12px;">
+        Frozen Dataset: <code>Movie_Data.xlsx</code> (5,042 records • 26 features) &nbsp;|&nbsp; Frozen Theme Background: <code>#181132</code>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- AI Mentor Floating Assistant -->
+<button class="ai-fab" id="aiToggle">🤖 AI Analytics Mentor</button>
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-head">
+    <span>🤖 AI Lab Mentor (Movie_Data.xlsx)</span>
+    <button style="background:none;border:none;color:#fff;cursor:pointer;font-size:1rem;" id="aiClose">✕</button>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-msg bot">
+      Namaste! Ask me about any feature or anomaly in <strong>Movie_Data.xlsx</strong> — try typing: <em>currency</em>, <em>growth</em>, <em>facebook</em>, <em>missing</em>, <em>duplicates</em>, <em>india</em>, <em>aspect ratio</em>, or <em>faculty</em>.
+    </div>
+  </div>
+  <div class="ai-input-row">
+    <input type="text" id="aiInput" placeholder="Ask about a feature or step..." />
+    <button class="pill-btn active" id="aiSend">Ask</button>
+  </div>
+</div>
+
+<!-- Bottom Screen Navigation Bar -->
+<footer class="pager">
+  <button class="pager-btn" id="prevBtn">← Previous Screen</button>
+  <span id="screenIndicator" style="color:var(--accent-gold); font-weight:700;">Screen 1 of 7 — Global Flags Globe</span>
+  <button class="pager-btn" id="nextBtn">Next Screen →</button>
+</footer>
+
+<script>
+/* ============================================================================
+   1. VERIFIED FROZEN DATA FROM Movie_Data.xlsx (100% Grounded Python Audit)
+   ============================================================================ */
+const COUNTRY_DATA = [
+  { name:"USA", flag:"🇺🇸", lat:39.8, lon:-98.6, count:3807, imdb:6.37, gross:55.21, budget:35.76, dur:106.44, votes:346638834 },
+  { name:"UK", flag:"🇬🇧", lat:54.5, lon:-2.5, count:448, imdb:6.82, gross:32.44, budget:27.67, dur:109.91, votes:35753643 },
+  { name:"France", flag:"🇫🇷", lat:46.6, lon:2.2, count:154, imdb:6.68, gross:16.35, budget:30.67, dur:108.94, votes:8043564 },
+  { name:"Canada", flag:"🇨🇦", lat:56.1, lon:-106.3, count:126, imdb:6.16, gross:22.43, budget:14.80, dur:99.40, votes:3915181 },
+  { name:"Germany", flag:"🇩🇪", lat:51.2, lon:10.4, count:97, imdb:6.34, gross:27.98, budget:33.39, dur:110.21, votes:7643928 },
+  { name:"Australia", flag:"🇦🇺", lat:-25.3, lon:133.8, count:55, imdb:6.51, gross:40.21, budget:31.17, dur:105.52, votes:3665522 },
+  { name:"India", flag:"🇮🇳", lat:20.6, lon:78.9, count:34, imdb:6.53, gross:2.12, budget:97.97, dur:139.39, votes:518283, note:"Budget includes raw INR figures; highest mainstream avg duration (139.4m)" },
+  { name:"Spain", flag:"🇪🇸", lat:40.4, lon:-3.7, count:33, imdb:6.82, gross:8.84, budget:42.82, dur:105.94, votes:2468766 },
+  { name:"China", flag:"🇨🇳", lat:35.9, lon:104.2, count:30, imdb:6.62, gross:14.14, budget:62.22, dur:114.87, votes:960468 },
+  { name:"Japan", flag:"🇯🇵", lat:36.2, lon:138.3, count:23, imdb:6.95, gross:33.55, budget:350.60, dur:114.48, votes:1632946, note:"Budget reflects unnormalized JPY entries" },
+  { name:"Italy", flag:"🇮🇹", lat:41.9, lon:12.6, count:23, imdb:6.87, gross:3.45, budget:13.07, dur:116.74, votes:1333190 },
+  { name:"Mexico", flag:"🇲🇽", lat:23.6, lon:-102.5, count:17, imdb:6.78, gross:7.47, budget:5.51, dur:111.24, votes:403333 },
+  { name:"Hong Kong", flag:"🇭🇰", lat:22.3, lon:114.2, count:17, imdb:6.74, gross:12.01, budget:24.87, dur:101.24, votes:532681 },
+  { name:"New Zealand", flag:"🇳🇿", lat:-40.9, lon:174.9, count:15, imdb:7.28, gross:108.18, budget:81.53, dur:132.07, votes:2787712, note:"Highest avg Gross ($108.18M) driven by epic franchises" },
+  { name:"South Korea", flag:"🇰🇷", lat:35.9, lon:127.8, count:14, imdb:6.26, gross:2.23, budget:1383.96, dur:120.86, votes:749632, note:"Budget distortion: raw KRW (~1.38B avg)!" },
+  { name:"Ireland", flag:"🇮🇪", lat:53.4, lon:-8.2, count:12, imdb:6.78, gross:7.03, budget:12.40, dur:96.75, votes:492481 },
+  { name:"Denmark", flag:"🇩🇰", lat:56.3, lon:9.5, count:11, imdb:7.17, gross:1.42, budget:13.92, dur:108.55, votes:584990 },
+  { name:"Russia", flag:"🇷🇺", lat:61.5, lon:105.3, count:11, imdb:6.08, gross:3.74, budget:17.27, dur:109.55, votes:190575 },
+  { name:"Norway", flag:"🇳🇴", lat:60.5, lon:8.5, count:8, imdb:6.74, gross:0.45, budget:20.89, dur:92.50, votes:224856 },
+  { name:"South Africa", flag:"🇿🇦", lat:-30.6, lon:22.9, count:8, imdb:6.44, gross:53.58, budget:15.75, dur:101.25, votes:640269 },
+  { name:"Brazil", flag:"🇧🇷", lat:-14.2, lon:-51.9, count:8, imdb:7.28, gross:2.71, budget:4.17, dur:110.00, votes:657290 },
+  { name:"Sweden", flag:"🇸🇪", lat:60.1, lon:18.6, count:6, imdb:7.52, gross:0.13, budget:16.80, dur:135.83, votes:100790 },
+  { name:"Poland", flag:"🇵🇱", lat:51.9, lon:19.1, count:5, imdb:7.62, gross:1.42, budget:2.40, dur:66.80, votes:64152 },
+  { name:"Netherlands", flag:"🇳🇱", lat:52.1, lon:5.3, count:5, imdb:6.94, gross:1.88, budget:10.01, dur:110.80, votes:109593 },
+  { name:"Thailand", flag:"🇹🇭", lat:15.9, lon:100.9, count:5, imdb:6.08, gross:2.60, budget:227.25, dur:142.80, votes:62952, note:"Unnormalized THB budgets" },
+  { name:"Romania", flag:"🇷🇴", lat:45.9, lon:24.9, count:4, imdb:6.60, gross:9.10, budget:4.44, dur:104.25, votes:76590 },
+  { name:"Argentina", flag:"🇦🇷", lat:-38.4, lon:-63.6, count:4, imdb:7.50, gross:7.23, budget:1.43, dur:108.00, votes:173538 },
+  { name:"Iran", flag:"🇮🇷", lat:32.4, lon:53.7, count:4, imdb:7.72, gross:2.42, budget:3.67, dur:107.25, votes:184773, note:"Highest avg IMDB among countries with ≥4 films (7.72)" },
+  { name:"Belgium", flag:"🇧🇪", lat:50.5, lon:4.5, count:4, imdb:5.60, gross:0.68, budget:24.50, dur:103.00, votes:62518 },
+  { name:"Israel", flag:"🇮🇱", lat:31.0, lon:34.9, count:4, imdb:7.52, gross:1.22, budget:1.15, dur:91.25, votes:55542 },
+  { name:"Switzerland", flag:"🇨🇭", lat:46.8, lon:8.2, count:3, imdb:5.90, gross:null, budget:11.67, dur:104.00, votes:31203 },
+  { name:"West Germany", flag:"🇩🇪", lat:50.1, lon:7.5, count:3, imdb:7.27, gross:11.43, budget:20.50, dur:155.67, votes:268712, note:"Historical pre-1990 geopolitical entity" },
+  { name:"Czech Republic", flag:"🇨🇿", lat:49.8, lon:15.5, count:3, imdb:6.97, gross:1.29, budget:48.82, dur:117.00, votes:76741 },
+  { name:"Iceland", flag:"🇮🇸", lat:64.9, lon:-19.0, count:3, imdb:7.33, gross:0.02, budget:6.90, dur:230.33, votes:7807, note:"Highest avg Duration (230.33 min — includes miniseries)" },
+  { name:"Hungary", flag:"🇭🇺", lat:47.2, lon:19.5, count:2, imdb:6.45, gross:11.69, budget:1260.00, dur:121.50, votes:38554, note:"Unnormalized HUF budget (1.26B avg)" },
+  { name:"Greece", flag:"🇬🇷", lat:39.1, lon:21.8, count:2, imdb:7.00, gross:1.91, budget:18.00, dur:103.00, votes:76223 },
+  { name:"Taiwan", flag:"🇹🇼", lat:23.7, lon:121.0, count:2, imdb:7.15, gross:64.34, budget:15.00, dur:112.50, votes:227167 },
+  { name:"Indonesia", flag:"🇮🇩", lat:-0.8, lon:113.9, count:1, imdb:7.60, gross:4.11, budget:1.10, dur:102.00, votes:148221 },
+  { name:"Cambodia", flag:"🇰🇭", lat:12.6, lon:104.9, count:1, imdb:5.60, gross:null, budget:null, dur:100.00, votes:1933 },
+  { name:"Colombia", flag:"🇨🇴", lat:4.6, lon:-74.3, count:1, imdb:7.50, gross:6.52, budget:3.00, dur:101.00, votes:30474 },
+  { name:"Soviet Union", flag:"🇷🇺", lat:55.7, lon:49.1, count:1, imdb:8.10, gross:null, budget:1.00, dur:115.00, votes:54057, note:"Historical pre-1991 entity" },
+  { name:"Chile", flag:"🇨🇱", lat:-35.7, lon:-71.5, count:1, imdb:6.90, gross:12.19, budget:26.00, dur:127.00, votes:21098 },
+  { name:"Cameroon", flag:"🇨🇲", lat:7.4, lon:12.4, count:1, imdb:7.50, gross:0.03, budget:null, dur:104.00, votes:291 },
+  { name:"Bulgaria", flag:"🇧🇬", lat:42.7, lon:25.5, count:1, imdb:6.10, gross:null, budget:7.00, dur:109.00, votes:41638 },
+  { name:"Slovakia", flag:"🇸🇰", lat:48.7, lon:19.7, count:1, imdb:6.00, gross:null, budget:null, dur:141.00, votes:3425 },
+  { name:"Turkey", flag:"🇹🇷", lat:39.0, lon:35.2, count:1, imdb:6.00, gross:null, budget:8.30, dur:122.00, votes:14486 },
+  { name:"Bahamas", flag:"🇧🇸", lat:25.0, lon:-77.4, count:1, imdb:4.40, gross:null, budget:5.00, dur:94.00, votes:6964 },
+  { name:"Aruba", flag:"🇦🇼", lat:12.5, lon:-69.9, count:1, imdb:4.80, gross:10.08, budget:35.00, dur:91.00, votes:11512 },
+  { name:"United Arab Emirates", flag:"🇦🇪", lat:23.4, lon:53.8, count:1, imdb:8.20, gross:null, budget:0.13, dur:62.00, votes:18 },
+  { name:"Slovenia", flag:"🇸🇮", lat:46.2, lon:14.9, count:1, imdb:6.40, gross:null, budget:0.50, dur:83.00, votes:86 },
+  { name:"Egypt", flag:"🇪🇬", lat:26.8, lon:30.8, count:1, imdb:8.10, gross:null, budget:1.50, dur:108.00, votes:6678 },
+  { name:"Dominican Republic", flag:"🇩🇴", lat:18.7, lon:-70.2, count:1, imdb:6.90, gross:null, budget:0.50, dur:101.00, votes:197 },
+  { name:"Kenya", flag:"🇰🇪", lat:-0.02, lon:37.9, count:1, imdb:7.40, gross:null, budget:0.015, dur:60.00, votes:70 },
+  { name:"Finland", flag:"🇫🇮", lat:61.9, lon:25.7, count:1, imdb:7.20, gross:0.61, budget:3.85, dur:93.00, votes:15267 },
+  { name:"Philippines", flag:"🇵🇭", lat:12.9, lon:121.8, count:1, imdb:6.30, gross:0.07, budget:0.007, dur:80.00, votes:589 },
+  { name:"Peru", flag:"🇵🇪", lat:-9.2, lon:-75.0, count:1, imdb:5.40, gross:57.36, budget:45.00, dur:110.00, votes:50148 },
+  { name:"Panama", flag:"🇵🇦", lat:8.5, lon:-80.8, count:1, imdb:7.20, gross:null, budget:20.00, dur:105.00, votes:178 },
+  { name:"Pakistan", flag:"🇵🇰", lat:30.4, lon:69.3, count:1, imdb:7.00, gross:null, budget:1.00, dur:null, votes:876 },
+  { name:"Georgia", flag:"🇬🇪", lat:42.3, lon:43.4, count:1, imdb:5.60, gross:0.02, budget:20.00, dur:113.00, votes:12128 },
+  { name:"Nigeria", flag:"🇳🇬", lat:9.1, lon:8.7, count:1, imdb:5.60, gross:null, budget:7.50, dur:95.00, votes:385 },
+  { name:"Libya", flag:"🇱🇾", lat:26.3, lon:17.2, count:1, imdb:8.40, gross:null, budget:35.00, dur:156.00, votes:9852 },
+  { name:"Kyrgyzstan", flag:"🇰🇬", lat:41.2, lon:74.8, count:1, imdb:8.70, gross:null, budget:1.40, dur:135.00, votes:3144, note:"Highest single-film IMDB score (8.70)" },
+  { name:"Afghanistan", flag:"🇦🇫", lat:33.9, lon:67.7, count:1, imdb:7.40, gross:1.13, budget:0.046, dur:83.00, votes:7559 }
+];
+
+const DECADE_DATA = [
+  { dec:"1910s", count:1, imdb:8.00, dur:123.00, avgB:0.39, medB:0.39, avgG:null, medG:null, votes:10718, fb:691 },
+  { dec:"1920s", count:5, imdb:7.14, dur:123.20, avgB:1.68, medB:0.31, avgG:1.46, medG:1.42, votes:25734, fb:2664 },
+  { dec:"1930s", count:15, imdb:7.69, dur:101.80, avgB:1.64, medB:1.50, avgG:68.54, medG:12.60, votes:65626, fb:2191 },
+  { dec:"1940s", count:25, imdb:7.44, dur:107.80, avgB:2.39, medB:2.16, avgG:44.36, medG:23.65, votes:48476, fb:2831 },
+  { dec:"1950s", count:28, imdb:7.46, dur:120.54, avgB:2.97, medB:2.94, avgG:18.38, medG:17.30, votes:58518, fb:2723 },
+  { dec:"1960s", count:73, imdb:7.41, dur:130.10, avgB:5.42, medB:3.00, avgG:42.02, medG:32.00, votes:70590, fb:2505 },
+  { dec:"1970s", count:114, imdb:7.13, dur:117.87, avgB:7.91, medB:4.40, avgG:70.70, medG:47.00, votes:99234, fb:3617 },
+  { dec:"1980s", count:291, imdb:6.65, dur:111.74, avgB:18.23, medB:11.75, avgG:51.70, medG:33.20, votes:79643, fb:3062 },
+  { dec:"1990s", count:786, imdb:6.52, dur:111.33, avgB:37.41, medB:25.00, avgG:45.38, medG:25.21, votes:89864, fb:2385 },
+  { dec:"2000s", count:2100, imdb:6.36, dur:106.40, avgB:47.61, medB:23.00, avgG:43.45, medG:20.93, votes:84931, fb:2426 },
+  { dec:"2010s", count:1497, imdb:6.25, dur:106.25, avgB:40.76, medB:20.00, avgG:57.96, medG:31.55, votes:84304, fb:19259 }
+];
+
+const FEATURE_AUDIT = [
+  { name:"Title", dtype:"object", nulls:0, status:"Anomaly", tag:"tag-warn", insight:"Contains trailing non-breaking spaces (\\xa0) & 127 duplicate titles (124 Title+Year dups)." },
+  { name:"Year", dtype:"float64", nulls:107, status:"Moderate Nulls", tag:"tag-warn", insight:"Range 1916–2016, median 2005. Missing rows mostly correspond to TV series records." },
+  { name:"Growth", dtype:"object", nulls:107, status:"Overlooked", tag:"tag-info", insight:"Only in All_Dataset: Low (1916–65: 116), Medium (1966–85: 314), High (1986–2016: 4,505)." },
+  { name:"Genres", dtype:"object", nulls:0, status:"Multi-Label", tag:"tag-info", insight:"Pipe-delimited ('Drama|History|War'); requires one-hot / explode() transformation." },
+  { name:"Language", dtype:"object", nulls:13, status:"Cleanable", tag:"tag-ok", insight:"Dominated by English; silent-era classics (1916–1925) drive early nulls." },
+  { name:"Country", dtype:"object", nulls:4, status:"Anomaly", tag:"tag-alert", insight:"65 unique values incl. dirty strings ('Official site', 'New Line') & Soviet Union/West Germany." },
+  { name:"Content Rating", dtype:"object", nulls:302, status:"High Nulls", tag:"tag-warn", insight:"Mixes legacy codes ('Passed', 'Approved') with MPAA ('PG-13', 'R') & TV ratings." },
+  { name:"Duration", dtype:"float64", nulls:14, status:"Clean", tag:"tag-ok", insight:"Peaks in 1960s (130.1m) & India (139.4m); Iceland avg 230.3m reflects miniseries outliers." },
+  { name:"Aspect Ratio", dtype:"float64", nulls:328, status:"Overlooked", tag:"tag-info", insight:"2nd highest null rate (6.51%). Captures technical shift from 1.33/1.37 to 1.85/2.35 widescreen." },
+  { name:"Budget", dtype:"float64", nulls:491, status:"Currency Trap", tag:"tag-alert", insight:"9.74% missing + unnormalized foreign currencies (KRW, HUF, JPY, THB, INR) inflate means!" },
+  { name:"Gross Earnings", dtype:"float64", nulls:883, status:"Highest Nulls", tag:"tag-alert", insight:"17.51% missing — critical target variable; requires listwise vs imputation sensitivity check." },
+  { name:"Director", dtype:"object", nulls:104, status:"Coupled Nulls", tag:"tag-warn", insight:"Missing 104 rows closely track TV series without a single film director." },
+  { name:"Actor 1", dtype:"object", nulls:7, status:"High Cardinality", tag:"tag-ok", insight:"Lead star; ideal for target encoding or grouping by star-power tiers." },
+  { name:"Actor 2", dtype:"object", nulls:13, status:"High Cardinality", tag:"tag-ok", insight:"Supporting lead; pairs with Actor 1 to measure ensemble chemistry." },
+  { name:"Actor 3", dtype:"object", nulls:22, status:"High Cardinality", tag:"tag-ok", insight:"Tertiary cast member; often omitted in documentary/animation films." },
+  { name:"Facebook Likes - Director", dtype:"float64", nulls:104, status:"Overlooked", tag:"tag-info", insight:"Zero-inflated social popularity signal; reflects modern brand recognition." },
+  { name:"Facebook Likes - Actor 1", dtype:"float64", nulls:7, status:"Overlooked", tag:"tag-info", insight:"Dominates Cast Total likes; useful to test if star fame drives ROI or just hype." },
+  { name:"Facebook Likes - Actor 2", dtype:"float64", nulls:13, status:"Overlooked", tag:"tag-info", insight:"Secondary social reach; exhibits heavy right skew." },
+  { name:"Facebook Likes - Actor 3", dtype:"float64", nulls:22, status:"Overlooked", tag:"tag-info", insight:"Ensemble depth indicator; pair with Actor 1 ratio to measure star-concentration." },
+  { name:"Facebook Likes - cast Total", dtype:"int64", nulls:0, status:"Complete", tag:"tag-ok", insight:"0 nulls; composite sum of cast popularity — check multicollinearity with Actor 1–3." },
+  { name:"Facebook likes - Movie", dtype:"int64", nulls:0, status:"Overlooked", tag:"tag-info", insight:"0 nulls; surged 7.9× in 2010s (19,259 avg vs 2,426 in 2000s) — strong era confounder." },
+  { name:"Facenumber in posters", dtype:"float64", nulls:13, status:"Overlooked", tag:"tag-info", insight:"Visual marketing feature (0 to 8+ faces); great for testing ensemble vs minimalist posters." },
+  { name:"User Votes", dtype:"int64", nulls:0, status:"Complete", tag:"tag-ok", insight:"0 nulls; strongest proxy for audience engagement & statistical reliability of IMDB Score." },
+  { name:"Reviews by Users", dtype:"float64", nulls:20, status:"Overlooked", tag:"tag-info", insight:"Crowd discourse volume; ratio to User Votes measures polarization/passion." },
+  { name:"Reviews by Crtiics", dtype:"float64", nulls:49, status:"Schema Typo", tag:"tag-alert", insight:"Exact raw spelling is 'Crtiics'! Compare critic vs user volume for cinephile divergence." },
+  { name:"IMDB Score", dtype:"float64", nulls:0, status:"Target Variable", tag:"tag-ok", insight:"0 nulls; primary quality target (declines from 7.69 in 1930s to 6.25 in 2010s)." }
+];
+
+/* ============================================================================
+   2. NAVIGATION & SCREEN SWITCHING
+   ============================================================================ */
+const SCREEN_TITLES = [
+  "Screen 1 of 7 — Global Flags Globe",
+  "Screen 2 of 7 — Dataset & Decade Insights",
+  "Screen 3 of 7 — Hidden Features Lab",
+  "Screen 4 of 7 — Aspirant Roadmap",
+  "Screen 5 of 7 — Faculty Teaching Workflow",
+  "Screen 6 of 7 — Universal Lab Lamp",
+  "Screen 7 of 7 — Gratitude & Feedback"
+];
+let currentScreen = 0;
+
+function showScreen(idx) {
+  currentScreen = (idx + 7) % 7;
+  document.querySelectorAll("section.screen").forEach((s, i) => s.classList.toggle("active", i === currentScreen));
+  document.querySelectorAll("#screenNav button").forEach((b, i) => b.classList.toggle("active", i === currentScreen));
+  document.getElementById("screenIndicator").textContent = SCREEN_TITLES[currentScreen];
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (currentScreen === 1) { drawDecadeChart(); drawFinanceChart(); }
+  if (currentScreen === 2) { drawMissingChart(); drawFbChart(); }
+}
+
+document.querySelectorAll("#screenNav button").forEach(btn => {
+  btn.addEventListener("click", () => showScreen(Number(btn.dataset.screen)));
+});
+document.getElementById("prevBtn").addEventListener("click", () => showScreen(currentScreen - 1));
+document.getElementById("nextBtn").addEventListener("click", () => showScreen(currentScreen + 1));
+
+/* ============================================================================
+   3. INSTRUMENTAL TRACK ENGINE (Web Audio API — Zero External Dependencies)
+   ============================================================================ */
+let audioCtx = null, masterGain = null, musicTimer = null, isPlaying = false, stepIdx = 0;
+
+const SCALES = {
+  piano:  [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25], // C Major Pentatonic
+  harp:   [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33], // A Minor Pentatonic
+  cosmic: [196.00, 246.94, 293.66, 369.99, 392.00, 493.88, 587.33, 739.99]  // G Maj9 Dreamy
+};
+const PATTERNS = {
+  piano:  [0, 2, 4, 5, 4, 2, 1, 3, 5, 7, 5, 4, 2, 1, 0, 4],
+  harp:   [0, 3, 5, 7, 6, 4, 2, 1, 0, 2, 5, 6, 4, 3, 1, 2],
+  cosmic: [0, 4, 2, 6, 5, 3, 7, 4, 1, 5, 3, 6, 4, 2, 0, 3]
+};
+
+function playNote() {
+  if (!audioCtx || !isPlaying) return;
+  const mood = document.getElementById("trackMood").value;
+  const scale = SCALES[mood];
+  const pat = PATTERNS[mood];
+  const freq = scale[pat[stepIdx % pat.length]];
+  const now = audioCtx.currentTime;
+
+  // Melody voice
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = mood === "cosmic" ? "sine" : (mood === "harp" ? "triangle" : "sine");
+  osc.frequency.setValueAtTime(freq, now);
+
+  // Subtle harmonic overtone
+  const osc2 = audioCtx.createOscillator();
+  const gain2 = audioCtx.createGain();
+  osc2.type = "triangle";
+  osc2.frequency.setValueAtTime(freq * 2, now);
+  gain2.gain.setValueAtTime(0.0001, now);
+  gain2.gain.exponentialRampToValueAtTime(0.035, now + 0.08);
+  gain2.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.16, now + 0.06);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+
+  osc.connect(gain); gain.connect(masterGain);
+  osc2.connect(gain2); gain2.connect(masterGain);
+  osc.start(now); osc.stop(now + 2.2);
+  osc2.start(now); osc2.stop(now + 1.5);
+
+  // Warm bass pad every 4 beats
+  if (stepIdx % 4 === 0) {
+    const pad = audioCtx.createOscillator();
+    const pGain = audioCtx.createGain();
+    pad.type = "sine";
+    pad.frequency.setValueAtTime(scale[0] / 2, now);
+    pGain.gain.setValueAtTime(0.0001, now);
+    pGain.gain.linearRampToValueAtTime(0.09, now + 0.8);
+    pGain.gain.linearRampToValueAtTime(0.0001, now + 3.4);
+    pad.connect(pGain); pGain.connect(masterGain);
+    pad.start(now); pad.stop(now + 3.5);
+  }
+  stepIdx++;
+}
+
+function toggleMusic() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = Number(document.getElementById("audioVol").value);
+    masterGain.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  isPlaying = !isPlaying;
+  const btn = document.getElementById("audioToggle");
+  const eq = document.getElementById("eqBars");
+  if (isPlaying) {
+    btn.textContent = "⏸ Pause Music";
+    eq.classList.add("playing");
+    playNote();
+    musicTimer = setInterval(playNote, 680);
+  } else {
+    btn.textContent = "▶ Play Music";
+    eq.classList.remove("playing");
+    clearInterval(musicTimer);
+  }
+}
+document.getElementById("audioToggle").addEventListener("click", toggleMusic);
+document.getElementById("audioVol").addEventListener("input", e => {
+  if (masterGain) masterGain.gain.value = Number(e.target.value);
+});
+
+/* ============================================================================
+   4. SCREEN-01: INTERACTIVE 3D ANIMATED WORLD GLOBE WITH ALL 63 COUNTRY FLAGS
+   ============================================================================ */
+const gCanvas = document.getElementById("globeCanvas");
+const gCtx = gCanvas.getContext("2d");
+const gTip = document.getElementById("globeTooltip");
+
+let rotLon = -18 * Math.PI / 180;
+let rotLat = 16 * Math.PI / 180;
+let autoSpin = true;
+let isDragging = false, lastX = 0, lastY = 0;
+let selectedCountry = COUNTRY_DATA[6]; // Default spotlight: India!
+let projectedPins = [];
+
+// Stylized simplified landmass polygons (lat, lon) for visual geographic context
+const CONTINENTS = [
+  // North America
+  [[68,-165],[70,-135],[62,-95],[52,-56],[42,-70],[25,-80],[18,-88],[10,-84],[15,-95],[24,-108],[34,-120],[50,-128],[60,-148]],
+  // South America
+  [[10,-75],[5,-52],[-5,-35],[-22,-42],[-40,-62],[-54,-68],[-46,-74],[-18,-71],[-2,-80]],
+  // Europe
+  [[36,-9],[44,-9],[50,2],[56,8],[60,5],[70,25],[65,42],[50,42],[42,28],[38,22],[42,12],[43,4]],
+  // Africa
+  [[35,-6],[37,10],[31,32],[12,50],[-10,40],[-26,33],[-34,20],[-22,14],[-5,11],[5,-8],[16,-17],[28,-13]],
+  // Asia
+  [[42,28],[55,42],[70,65],[72,125],[62,165],[45,142],[30,122],[20,108],[10,104],[18,95],[8,77],[22,68],[26,56],[34,36]],
+  // Australia
+  [[-12,130],[-14,142],[-26,153],[-38,148],[-35,136],[-33,115],[-20,118]]
+];
+
+function project3D(latDeg, lonDeg, cx, cy, R) {
+  const lat = latDeg * Math.PI / 180;
+  const lon = lonDeg * Math.PI / 180 - rotLon;
+  const x0 = Math.cos(lat) * Math.sin(lon);
+  const y0 = Math.sin(lat);
+  const z0 = Math.cos(lat) * Math.cos(lon);
+  // Tilt by rotLat
+  const y1 = y0 * Math.cos(rotLat) - z0 * Math.sin(rotLat);
+  const z1 = y0 * Math.sin(rotLat) + z0 * Math.cos(rotLat);
+  return { x: cx + R * x0, y: cy - R * y1, z: z1 };
+}
+
+function drawGlobe() {
+  const W = gCanvas.width, H = gCanvas.height;
+  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.43;
+  gCtx.clearRect(0, 0, W, H);
+
+  // Cosmic glow halo
+  const halo = gCtx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.18);
+  halo.addColorStop(0, "rgba(56, 189, 248, 0.25)");
+  halo.addColorStop(1, "rgba(24, 17, 50, 0)");
+  gCtx.fillStyle = halo;
+  gCtx.beginPath(); gCtx.arc(cx, cy, R * 1.18, 0, Math.PI * 2); gCtx.fill();
+
+  // Sphere body
+  const sphereGrad = gCtx.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.1, cx, cy, R);
+  sphereGrad.addColorStop(0, "#2b2163");
+  sphereGrad.addColorStop(0.55, "#1a1242");
+  sphereGrad.addColorStop(1, "#0b0724");
+  gCtx.fillStyle = sphereGrad;
+  gCtx.beginPath(); gCtx.arc(cx, cy, R, 0, Math.PI * 2); gCtx.fill();
+
+  gCtx.save();
+  gCtx.beginPath(); gCtx.arc(cx, cy, R, 0, Math.PI * 2); gCtx.clip();
+
+  // Graticules
+  gCtx.strokeStyle = "rgba(165, 180, 252, 0.14)";
+  gCtx.lineWidth = 1;
+  for (let lat = -60; lat <= 60; lat += 30) {
+    gCtx.beginPath();
+    let started = false;
+    for (let lon = -180; lon <= 180; lon += 6) {
+      const p = project3D(lat, lon, cx, cy, R);
+      if (p.z > 0) {
+        if (!started) { gCtx.moveTo(p.x, p.y); started = true; } else gCtx.lineTo(p.x, p.y);
+      } else started = false;
+    }
+    gCtx.stroke();
+  }
+  for (let lon = -180; lon < 180; lon += 30) {
+    gCtx.beginPath();
+    let started = false;
+    for (let lat = -90; lat <= 90; lat += 6) {
+      const p = project3D(lat, lon, cx, cy, R);
+      if (p.z > 0) {
+        if (!started) { gCtx.moveTo(p.x, p.y); started = true; } else gCtx.lineTo(p.x, p.y);
+      } else started = false;
+    }
+    gCtx.stroke();
+  }
+
+  // Stylized Continents
+  gCtx.fillStyle = "rgba(56, 189, 248, 0.16)";
+  gCtx.strokeStyle = "rgba(56, 189, 248, 0.42)";
+  gCtx.lineWidth = 1.2;
+  CONTINENTS.forEach(poly => {
+    const pts = poly.map(([la, lo]) => project3D(la, lo, cx, cy, R));
+    if (pts.some(p => p.z > -0.1)) {
+      gCtx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? gCtx.moveTo(p.x, p.y) : gCtx.lineTo(p.x, p.y));
+      gCtx.closePath();
+      gCtx.fill();
+      gCtx.stroke();
+    }
+  });
+
+  // Draw glowing connection arcs from USA to major global hubs
+  const usaP = project3D(39.8, -98.6, cx, cy, R);
+  [COUNTRY_DATA[1], COUNTRY_DATA[2], COUNTRY_DATA[6], COUNTRY_DATA[9], COUNTRY_DATA[5]].forEach(c => {
+    const tp = project3D(c.lat, c.lon, cx, cy, R);
+    if (usaP.z > 0 && tp.z > 0) {
+      gCtx.strokeStyle = "rgba(245, 196, 81, 0.25)";
+      gCtx.lineWidth = 1.2;
+      gCtx.beginPath();
+      gCtx.moveTo(usaP.x, usaP.y);
+      gCtx.quadraticCurveTo((usaP.x + tp.x) / 2, (usaP.y + tp.y) / 2 - 28, tp.x, tp.y);
+      gCtx.stroke();
+    }
+  });
+
+  gCtx.restore();
+
+  // Sphere Rim
+  gCtx.strokeStyle = "rgba(245, 196, 81, 0.45)";
+  gCtx.lineWidth = 1.8;
+  gCtx.beginPath(); gCtx.arc(cx, cy, R, 0, Math.PI * 2); gCtx.stroke();
+
+  // Project and render ALL 63 country flag pins on visible hemisphere
+  projectedPins = [];
+  COUNTRY_DATA.forEach(c => {
+    const p = project3D(c.lat, c.lon, cx, cy, R);
+    if (p.z > 0.04) {
+      projectedPins.push({ ...c, x: p.x, y: p.y, z: p.z });
+    }
+  });
+  // Sort back-to-front by z
+  projectedPins.sort((a, b) => a.z - b.z);
+
+  projectedPins.forEach(pin => {
+    const isSel = selectedCountry && pin.name === selectedCountry.name;
+    const size = isSel ? 22 : (pin.count >= 50 ? 18 : (pin.count >= 10 ? 15 : 13));
+    const alpha = Math.min(1, 0.35 + pin.z * 0.75);
+
+    gCtx.save();
+    gCtx.globalAlpha = alpha;
+    // Pin aura
+    gCtx.beginPath();
+    gCtx.arc(pin.x, pin.y, isSel ? 15 : 9, 0, Math.PI * 2);
+    gCtx.fillStyle = isSel ? "rgba(245, 196, 81, 0.42)" : "rgba(56, 189, 248, 0.18)";
+    gCtx.fill();
+    if (isSel) {
+      gCtx.strokeStyle = "#f5c451";
+      gCtx.lineWidth = 2;
+      gCtx.stroke();
+    }
+    // Render crisp Flag Emoji
+    gCtx.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+    gCtx.textAlign = "center";
+    gCtx.textBaseline = "middle";
+    gCtx.fillText(pin.flag, pin.x, pin.y + 1);
+    gCtx.restore();
+  });
+
+  if (autoSpin && !isDragging) rotLon += 0.0045;
+  requestAnimationFrame(drawGlobe);
+}
+
+// Globe Mouse / Touch Interaction
+gCanvas.addEventListener("mousedown", e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener("mouseup", () => { isDragging = false; });
+gCanvas.addEventListener("mousemove", e => {
+  const rect = gCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (gCanvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (gCanvas.height / rect.height);
+
+  if (isDragging) {
+    rotLon -= (e.clientX - lastX) * 0.007;
+    rotLat = Math.max(-1.1, Math.min(1.1, rotLat + (e.clientY - lastY) * 0.007));
+    lastX = e.clientX; lastY = e.clientY;
+    gTip.style.display = "none";
+    return;
+  }
+
+  let hit = null;
+  for (let i = projectedPins.length - 1; i >= 0; i--) {
+    const p = projectedPins[i];
+    if (Math.hypot(mx - p.x, my - p.y) < 14) { hit = p; break; }
+  }
+  if (hit) {
+    gCanvas.style.cursor = "pointer";
+    gTip.style.display = "block";
+    gTip.style.left = Math.min(rect.width - 210, Math.max(10, e.clientX - rect.left + 14)) + "px";
+    gTip.style.top = Math.max(10, e.clientY - rect.top - 10) + "px";
+    gTip.innerHTML = `
+      <div style="font-size:0.92rem;font-weight:800;color:#f5c451;">${hit.flag} ${hit.name}</div>
+      <div>Movies: <strong>${hit.count.toLocaleString()}</strong></div>
+      <div>Avg IMDB: <strong>${hit.imdb.toFixed(2)}</strong> &nbsp;|&nbsp; Avg Dur: <strong>${hit.dur ? hit.dur + "m" : "N/A"}</strong></div>
+      <div>Avg Gross: <strong>${hit.gross !== null ? "$" + hit.gross.toFixed(2) + "M" : "N/A"}</strong></div>
+      <div>Total Votes: <strong>${hit.votes.toLocaleString()}</strong></div>
+    `;
+  } else {
+    gCanvas.style.cursor = "grab";
+    gTip.style.display = "none";
+  }
+});
+
+gCanvas.addEventListener("click", e => {
+  const rect = gCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (gCanvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (gCanvas.height / rect.height);
+  for (let i = projectedPins.length - 1; i >= 0; i--) {
+    const p = projectedPins[i];
+    if (Math.hypot(mx - p.x, my - p.y) < 15) {
+      selectCountry(p);
+      break;
+    }
+  }
+});
+
+function focusCoordinates(lat, lon) {
+  rotLon = lon * Math.PI / 180;
+  rotLat = lat * Math.PI / 180;
+}
+
+function selectCountry(c) {
+  selectedCountry = c;
+  focusCoordinates(c.lat, c.lon);
+  renderCountrySpotlight();
+  document.querySelectorAll(".flag-chip").forEach(el => el.classList.toggle("selected", el.dataset.name === c.name));
+}
+
+function renderCountrySpotlight() {
+  const c = selectedCountry;
+  document.getElementById("countrySpotlight").innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+      <div style="font-size:1.25rem; font-weight:800; color:#fff;">${c.flag} ${c.name}</div>
+      <span class="tag tag-ok">${c.count.toLocaleString()} Films in Dataset</span>
+    </div>
+    <div class="grid-3" style="gap:8px; font-size:0.8rem;">
+      <div><span style="color:var(--text-muted);">Avg IMDB Score</span><br/><strong style="font-size:1rem;color:#f5c451;">${c.imdb.toFixed(2)} / 10</strong></div>
+      <div><span style="color:var(--text-muted);">Avg Duration</span><br/><strong style="font-size:1rem;">${c.dur ? c.dur.toFixed(1) + " min" : "N/A"}</strong></div>
+      <div><span style="color:var(--text-muted);">Total User Votes</span><br/><strong style="font-size:1rem;color:#38bdf8;">${c.votes.toLocaleString()}</strong></div>
+      <div><span style="color:var(--text-muted);">Avg Raw Budget</span><br/><strong>${c.budget !== null ? c.budget.toFixed(2) + "M" : "N/A"}</strong></div>
+      <div><span style="color:var(--text-muted);">Avg Gross Earnings</span><br/><strong>${c.gross !== null ? "$" + c.gross.toFixed(2) + "M" : "N/A"}</strong></div>
+      <div><span style="color:var(--text-muted);">Geo Coordinates</span><br/><strong>${c.lat.toFixed(1)}°, ${c.lon.toFixed(1)}°</strong></div>
+    </div>
+    ${c.note ? `<div style="margin-top:9px; font-size:0.78rem; color:#fde68a; background:rgba(245,196,81,0.12); padding:7px 9px; border-radius:8px;">💡 <strong>Lab Insight:</strong> ${c.note}</div>` : ""}
+  `;
+}
+
+function renderCountryFlags(filter = "") {
+  const box = document.getElementById("countryFlagList");
+  const q = filter.trim().toLowerCase();
+  box.innerHTML = "";
+  COUNTRY_DATA.filter(c => c.name.toLowerCase().includes(q)).forEach(c => {
+    const div = document.createElement("div");
+    div.className = "flag-chip" + (selectedCountry.name === c.name ? " selected" : "");
+    div.dataset.name = c.name;
+    div.innerHTML = `<span class="flag-emoji">${c.flag}</span><div class="flag-meta"><strong>${c.name}</strong><span>${c.count} • ★ ${c.imdb.toFixed(1)}</span></div>`;
+    div.addEventListener("click", () => selectCountry(c));
+    box.appendChild(div);
+  });
+}
+
+document.getElementById("countrySearch").addEventListener("input", e => renderCountryFlags(e.target.value));
+document.getElementById("toggleSpin").addEventListener("click", e => {
+  autoSpin = !autoSpin;
+  e.target.textContent = autoSpin ? "⏸ Pause Rotation" : "▶ Resume Rotation";
+  e.target.classList.toggle("active", autoSpin);
+});
+document.getElementById("resetGlobe").addEventListener("click", () => { rotLon = -0.3; rotLat = 0.25; });
+document.getElementById("focusIndia").addEventListener("click", () => selectCountry(COUNTRY_DATA.find(c => c.name === "India")));
+document.getElementById("focusUSA").addEventListener("click", () => selectCountry(COUNTRY_DATA.find(c => c.name === "USA")));
+document.getElementById("focusEurope").addEventListener("click", () => { autoSpin = false; document.getElementById("toggleSpin").textContent = "▶ Resume Rotation"; focusCoordinates(48, 12); });
+document.getElementById("focusAsia").addEventListener("click", () => { autoSpin = false; document.getElementById("toggleSpin").textContent = "▶ Resume Rotation"; focusCoordinates(28, 102); });
+
+/* ============================================================================
+   5. CANVAS CHARTS (SCREEN-02 & SCREEN-03 — Pure Canvas 2D)
+   ============================================================================ */
+function setupHiDPI(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(300, rect.width);
+  const h = 290;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  return { ctx, w, h };
+}
+
+function drawDecadeChart() {
+  const { ctx, w, h } = setupHiDPI(document.getElementById("decadeChart"));
+  const pad = { t: 28, r: 44, b: 38, l: 48 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxC = 2200;
+  const bw = pw / DECADE_DATA.length * 0.58;
+
+  // Gridlines
+  ctx.strokeStyle = "rgba(165,180,252,0.14)";
+  ctx.fillStyle = "#b8bce0"; ctx.font = "11px Segoe UI";
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + ph - (i / 4) * ph;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillText(Math.round((i / 4) * maxC), 6, y + 4);
+  }
+
+  // Bars (Count)
+  DECADE_DATA.forEach((d, i) => {
+    const x = pad.l + (i + 0.5) * (pw / DECADE_DATA.length) - bw / 2;
+    const bh = (d.count / maxC) * ph;
+    const grad = ctx.createLinearGradient(0, pad.t + ph - bh, 0, pad.t + ph);
+    grad.addColorStop(0, "#38bdf8"); grad.addColorStop(1, "rgba(56,189,248,0.22)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+    ctx.fillStyle = "#b8bce0"; ctx.textAlign = "center";
+    ctx.fillText(d.dec, x + bw / 2, h - 14);
+  });
+
+  // Line (Avg IMDB 5.5 - 8.5)
+  ctx.strokeStyle = "#f5c451"; ctx.lineWidth = 2.6; ctx.beginPath();
+  DECADE_DATA.forEach((d, i) => {
+    const x = pad.l + (i + 0.5) * (pw / DECADE_DATA.length);
+    const y = pad.t + ph - ((d.imdb - 5.5) / 3.0) * ph;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  DECADE_DATA.forEach((d, i) => {
+    const x = pad.l + (i + 0.5) * (pw / DECADE_DATA.length);
+    const y = pad.t + ph - ((d.imdb - 5.5) / 3.0) * ph;
+    ctx.fillStyle = "#f5c451";
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fde68a"; ctx.font = "10px Segoe UI";
+    ctx.fillText(d.imdb.toFixed(1), x, y - 9);
+  });
+
+  // Legend
+  ctx.textAlign = "left"; ctx.font = "11px Segoe UI";
+  ctx.fillStyle = "#38bdf8"; ctx.fillRect(pad.l, 8, 11, 11); ctx.fillStyle = "#fff"; ctx.fillText("Movie Count", pad.l + 15, 17);
+  ctx.fillStyle = "#f5c451"; ctx.fillRect(pad.l + 105, 8, 11, 11); ctx.fillStyle = "#fff"; ctx.fillText("Avg IMDB Score (Right Axis)", pad.l + 120, 17);
+}
+
+function drawFinanceChart() {
+  const { ctx, w, h } = setupHiDPI(document.getElementById("financeChart"));
+  const pad = { t: 28, r: 20, b: 38, l: 48 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const sub = DECADE_DATA.slice(2); // 1930s - 2010s
+  const maxM = 75;
+
+  ctx.strokeStyle = "rgba(165,180,252,0.14)";
+  ctx.fillStyle = "#b8bce0"; ctx.font = "11px Segoe UI";
+  for (let i = 0; i <= 3; i++) {
+    const y = pad.t + ph - (i / 3) * ph;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillText("$" + Math.round((i / 3) * maxM) + "M", 4, y + 4);
+  }
+
+  const drawLine = (key, color, dashed = false) => {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    sub.forEach((d, i) => {
+      const x = pad.l + (i + 0.5) * (pw / sub.length);
+      const y = pad.t + ph - ((d[key] || 0) / maxM) * ph;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  drawLine("avgG", "#34d399");
+  drawLine("medG", "#34d399", true);
+  drawLine("avgB", "#fb7185");
+  drawLine("medB", "#fb7185", true);
+
+  ctx.fillStyle = "#b8bce0"; ctx.textAlign = "center";
+  sub.forEach((d, i) => {
+    const x = pad.l + (i + 0.5) * (pw / sub.length);
+    ctx.fillText(d.dec, x, h - 14);
+  });
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#34d399"; ctx.fillText("━ Avg Gross  ┄ Med Gross", pad.l, 16);
+  ctx.fillStyle = "#fb7185"; ctx.fillText("━ Avg Budget  ┄ Med Budget", pad.l + 175, 16);
+}
+
+function drawMissingChart() {
+  const { ctx, w, h } = setupHiDPI(document.getElementById("missingChart"));
+  const topNulls = [...FEATURE_AUDIT].filter(f => f.nulls > 0).sort((a, b) => b.nulls - a.nulls).slice(0, 9);
+  const pad = { t: 20, r: 58, b: 18, l: 155 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const rowH = ph / topNulls.length;
+  const maxN = 900;
+
+  topNulls.forEach((f, i) => {
+    const y = pad.t + i * rowH + 4;
+    const bw = (f.nulls / maxN) * pw;
+    ctx.fillStyle = f.nulls > 300 ? "#fb7185" : (f.nulls > 100 ? "#f5c451" : "#38bdf8");
+    ctx.fillRect(pad.l, y, bw, rowH - 8);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "11px Segoe UI"; ctx.textAlign = "right";
+    ctx.fillText(f.name, pad.l - 8, y + (rowH - 8) / 2 + 4);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fde68a";
+    ctx.fillText(`${f.nulls} (${((f.nulls / 5042) * 100).toFixed(1)}%)`, pad.l + bw + 6, y + (rowH - 8) / 2 + 4);
+  });
+}
+
+function drawFbChart() {
+  const { ctx, w, h } = setupHiDPI(document.getElementById("fbChart"));
+  const pad = { t: 26, r: 22, b: 36, l: 52 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxF = 21000;
+  const bw = pw / DECADE_DATA.length * 0.6;
+
+  DECADE_DATA.forEach((d, i) => {
+    const x = pad.l + (i + 0.5) * (pw / DECADE_DATA.length) - bw / 2;
+    const bh = (d.fb / maxF) * ph;
+    ctx.fillStyle = d.dec === "2010s" ? "#f5c451" : "#a78bfa";
+    ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "10px Segoe UI"; ctx.textAlign = "center";
+    ctx.fillText(d.dec, x + bw / 2, h - 13);
+    if (d.dec === "2010s" || d.dec === "2000s" || d.dec === "1970s") {
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(d.fb.toLocaleString(), x + bw / 2, pad.t + ph - bh - 6);
+    }
+  });
+  ctx.textAlign = "left"; ctx.fillStyle = "#fde68a"; ctx.font = "11px Segoe UI";
+  ctx.fillText("7.9× Social Era Inflection in 2010s (19,259 Avg Movie FB Likes)", pad.l, 15);
+}
+
+/* ============================================================================
+   6. POPULATE TABLES, ROADMAP, AND FACULTY WORKFLOW
+   ============================================================================ */
+function populateDecadeTable() {
+  const tb = document.querySelector("#decadeTable tbody");
+  tb.innerHTML = DECADE_DATA.map(d => `
+    <tr>
+      <td><strong>${d.dec}</strong></td>
+      <td>${d.count.toLocaleString()}</td>
+      <td style="color:#f5c451;font-weight:700;">${d.imdb.toFixed(2)}</td>
+      <td>${d.dur.toFixed(1)}</td>
+      <td>$${d.avgB.toFixed(2)}M</td>
+      <td>$${d.medB.toFixed(2)}M</td>
+      <td>${d.avgG !== null ? "$" + d.avgG.toFixed(2) + "M" : "N/A"}</td>
+      <td>${d.medG !== null ? "$" + d.medG.toFixed(2) + "M" : "N/A"}</td>
+      <td>${d.votes.toLocaleString()}</td>
+      <td style="color:${d.dec === '2010s' ? '#34d399' : '#e2e8f0'};font-weight:${d.dec === '2010s' ? '800' : '400'};">${d.fb.toLocaleString()}</td>
+    </tr>
+  `).join("");
+}
+
+function populateFeatureTable(filter = "") {
+  const tb = document.querySelector("#featureTable tbody");
+  const q = filter.trim().toLowerCase();
+  tb.innerHTML = FEATURE_AUDIT
+    .filter(f => (f.name + f.status + f.insight).toLowerCase().includes(q))
+    .map((f, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><code>${f.name}</code></td>
+        <td>${f.dtype}</td>
+        <td>${f.nulls}</td>
+        <td>${((f.nulls / 5042) * 100).toFixed(2)}%</td>
+        <td><span class="tag ${f.tag}">${f.status}</span></td>
+        <td>${f.insight}</td>
+      </tr>
+    `).join("");
+}
+document.getElementById("featureSearch").addEventListener("input", e => populateFeatureTable(e.target.value));
+
+const ROADMAP_STEPS = [
+  { stage:"Stage 1", title:"Mathematical & Spreadsheet Foundations", skills:"Descriptive Statistics, Mean vs. Median, Skewness, Excel Pivot Tables, Multi-Sheet Audits", movieTask:"Compare All_Dataset (5,042 rows) against sheets 1900s, 2000s, and 2010s; locate the 1 blank trailing row in 1900s." },
+  { stage:"Stage 2", title:"Data Wrangling & Hygiene Engineering (SQL / Pandas)", skills:"Deduplication, String Cleaning, Regex, Schema Standardization, Missing-Value Strategy", movieTask:"Strip trailing '\\xa0' from Title, rename 'Reviews by Crtiics', drop 45 exact duplicates, and flag invalid Country strings ('Official site', 'New Line')." },
+  { stage:"Stage 3", title:"Normalization & Feature Engineering", skills:"Currency Conversion, Multi-Label Splitting, Derived Ratios (ROI, Profit Margin, Critic-to-User Ratio)", movieTask:"Convert KRW/HUF/JPY/INR budgets to USD before computing ROI = (Gross - Budget)/Budget; explode pipe-delimited Genres." },
+  { stage:"Stage 4", title:"Exploratory Data Analysis (EDA) & Visual Storytelling", skills:"Distribution Plots, Correlation Heatmaps, Time-Series Trends, Geospatial Mapping", movieTask:"Visualize survivorship bias in IMDB Score (7.69 → 6.25) and the 7.9× jump in 2010s Facebook likes." },
+  { stage:"Stage 5", title:"Statistical Inference & Hypothesis Testing", skills:"t-tests, ANOVA, Chi-Square, Non-Parametric Tests, Confounder Control", movieTask:"Test whether Aspect Ratio (2.35 vs 1.85) or Facenumber in posters significantly impacts Gross Earnings after controlling for Year & Budget." },
+  { stage:"Stage 6", title:"Predictive Modeling, AI Assistance & Executive Deployment", skills:"Regression, Random Forests, Cross-Validation, Interactive Dashboards, Ethical AI", movieTask:"Build an IMDB Score & Box-Office Tier predictor without temporal data leakage (exclude post-release votes when predicting pre-release success!)." }
+];
+
+function renderRoadmap() {
+  const box = document.getElementById("roadmapContainer");
+  box.innerHTML = ROADMAP_STEPS.map((s, i) => `
+    <div class="step-card">
+      <div class="step-head">
+        <div><span class="step-num">${s.stage}</span> <strong style="font-size:1rem;margin-left:6px;">${s.title}</strong></div>
+        <label style="cursor:pointer;font-size:0.82rem;color:#fde68a;display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" class="rm-check" data-idx="${i}" style="accent-color:#f5c451;width:16px;height:16px;" /> Mark Completed
+        </label>
+      </div>
+      <div style="font-size:0.84rem; color:#bae6fd; margin-bottom:4px;"><strong>Core Skills:</strong> ${s.skills}</div>
+      <div style="font-size:0.84rem; color:var(--text-muted);"><strong>🎬 Movie_Data.xlsx Lab Milestone:</strong> ${s.movieTask}</div>
+    </div>
+  `).join("");
+  document.querySelectorAll(".rm-check").forEach(ch => ch.addEventListener("change", updateRoadmapProgress));
+}
+
+function updateRoadmapProgress() {
+  const checks = [...document.querySelectorAll(".rm-check")];
+  const done = checks.filter(c => c.checked).length;
+  const pct = Math.round((done / checks.length) * 100);
+  document.getElementById("roadmapBar").style.width = pct + "%";
+  document.getElementById("roadmapScore").textContent = `${done} / ${checks.length} Milestones Completed (${pct}%)`;
+}
+
+const FACULTY_WORKFLOW = [
+  { step:"Step 01 — Problem Formulation", ped:"Teach students to distinguish descriptive, diagnostic, predictive, and prescriptive questions before touching code.", code:`# Lab Question Examples:\n# Descriptive: How did avg Duration evolve 1916-2016?\n# Diagnostic: Why are South Korea & Hungary budgets > $1B?\n# Predictive: Can pre-release metadata predict IMDB >= 7.5?` },
+  { step:"Step 02 — Multi-Sheet Ingestion", ped:"Demonstrate inspecting workbook structure dynamically rather than assuming sheet 0 contains clean master data.", code:`import pandas as pd\nxls = pd.ExcelFile('Movie_Data.xlsx')\nprint(xls.sheet_names)  # ['1900s', 'All_Dataset', '2000s', '2010s']\ndf = pd.read_excel(xls, sheet_name='All_Dataset')` },
+  { step:"Step 03 — Schema & Hygiene Audit", ped:"Have students discover the typo 'Reviews by Crtiics', trailing '\\xa0' in titles, and 45 exact duplicates live in class.", code:`df.rename(columns={'Reviews by Crtiics': 'Reviews by Critics'}, inplace=True)\ndf['Title'] = df['Title'].str.replace('\\xa0', '', regex=False).str.strip()\nprint("Exact dups:", df.duplicated().sum())  # 45` },
+  { step:"Step 04 — Missingness & Anomaly Diagnosis", ped:"Show why Gross Earnings (883 nulls) and Country anomalies ('Official site', 'New Line') require domain judgment, not blind dropna().", code:`bad_countries = ['Official site', 'New Line']\ndf.loc[df['Country'].isin(bad_countries), 'Country'] = pd.NA\nprint(df.isna().mean().sort_values(ascending=False).head(6))` },
+  { step:"Step 05 — Currency & Unit Normalization", ped:"Show the KRW/HUF/JPY/INR budget trap! Ask students to compute USA vs South Korea ROI before and after currency filtering.", code:`# Safe baseline: restrict financial ROI study to USA USD titles first\nusd = df[(df['Country']=='USA') & df['Budget'].notna() & df['Gross Earnings'].notna()]\nusd['ROI'] = (usd['Gross Earnings'] - usd['Budget']) / usd['Budget']` },
+  { step:"Step 06 — Feature Engineering (Overlooked Columns)", ped:"Guide labs to unlock multi-label Genres, Aspect Ratio eras, Poster Face Counts, and Critic-to-User Review Ratios.", code:`df['Primary_Genre'] = df['Genres'].str.split('|').str[0]\ndf['Critic_User_Ratio'] = df['Reviews by Critics'] / (df['Reviews by Users'] + 1)\ndf['Lead_Share_Likes'] = df['Facebook Likes - Actor 1'] / (df['Facebook Likes - cast Total'] + 1)` },
+  { step:"Step 07 — Confounder-Aware Modeling", ped:"Emphasize data leakage: User Votes & Movie FB Likes occur AFTER release and are era-confounded (2010s 7.9× spike).", code:`# Pre-release feature set (zero target leakage):\nfeatures = ['Duration', 'Aspect Ratio', 'Budget', 'Facenumber in posters',\n            'Facebook Likes - Director', 'Facebook Likes - cast Total']` },
+  { step:"Step 08 — Executive Storytelling & Rubric", ped:"Assess students on: 25% Data Hygiene, 25% Statistical Rigor (Median+IQR), 25% Visual Clarity, 25% Actionable Recommendations.", code:`# Faculty Lab Rubric Check:\n# 1. Did student spot 'Crtiics' typo & non-USD budgets?\n# 2. Did student explain survivorship bias in older IMDB scores?\n# 3. Are findings reproducible & clearly communicated?` }
+];
+
+function renderWorkflow() {
+  document.getElementById("workflowGrid").innerHTML = FACULTY_WORKFLOW.map(w => `
+    <div class="card">
+      <h2>📘 ${w.step}</h2>
+      <p style="font-size:0.84rem; color:var(--text-muted);">${w.ped}</p>
+      <pre class="code-box">${w.code}</pre>
+    </div>
+  `).join("");
+}
+
+/* ============================================================================
+   7. SCREEN-06: UNIVERSAL LAB LAMP (CLIENT-SIDE CSV/TSV PROFILER)
+   ============================================================================ */
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("csvFileInput");
+
+document.getElementById("browseBtn").addEventListener("click", () => fileInput.click());
+dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+dropZone.addEventListener("drop", e => {
+  e.preventDefault(); dropZone.classList.remove("dragover");
+  if (e.dataTransfer.files[0]) handleUploadedFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener("change", e => { if (e.target.files[0]) handleUploadedFile(e.target.files[0]); });
+
+function parseDelimited(text) {
+  const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim().length > 0);
+  const sep = (lines[0].split("\t").length > lines[0].split(",").length) ? "\t" : ",";
+  const parseLine = line => {
+    const out = []; let cur = "", inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') inQ = !inQ;
+      else if (ch === sep && !inQ) { out.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  };
+  const headers = parseLine(lines[0]);
+  const rows = lines.slice(1).map(parseLine);
+  return { headers, rows };
+}
+
+function handleUploadedFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => profileDataset(file.name, parseDelimited(e.target.result));
+  reader.readAsText(file);
+}
+
+document.getElementById("loadSampleBtn").addEventListener("click", () => {
+  const headers = ["Country", "Movies", "Avg_IMDB", "Avg_Gross_M", "Avg_Budget_M", "Avg_Duration_Min", "Total_Votes"];
+  const rows = COUNTRY_DATA.map(c => [
+    c.name, String(c.count), String(c.imdb),
+    c.gross !== null ? String(c.gross) : "",
+    c.budget !== null ? String(c.budget) : "",
+    c.dur !== null ? String(c.dur) : "",
+    String(c.votes)
+  ]);
+  profileDataset("Movie_Data_Country_Summary.csv (Frozen Extract)", { headers, rows });
+});
+
+function profileDataset(name, { headers, rows }) {
+  const nRows = rows.length, nCols = headers.length;
+  let totalCells = nRows * nCols, totalMissing = 0, numericCols = 0, alerts = [];
+  const colRowsHtml = [];
+
+  headers.forEach((col, ci) => {
+    const vals = rows.map(r => (r[ci] ?? "").trim());
+    const nonNull = vals.filter(v => v !== "" && v.toLowerCase() !== "na" && v.toLowerCase() !== "nan" && v.toLowerCase() !== "null");
+    const miss = nRows - nonNull.length;
+    totalMissing += miss;
+    const missPct = nRows ? (miss / nRows) * 100 : 0;
+    const uniq = new Set(nonNull).size;
+
+    const nums = nonNull.map(Number).filter(v => !Number.isNaN(v));
+    const isNum = nonNull.length > 0 && (nums.length / nonNull.length) >= 0.85;
+    let summary = "";
+
+    if (isNum) {
+      numericCols++;
+      nums.sort((a, b) => a - b);
+      const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+      const med = nums[Math.floor(nums.length / 2)];
+      const std = Math.sqrt(nums.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / nums.length);
+      summary = `Min: ${nums[0].toFixed(2)} | Med: ${med.toFixed(2)} | Mean: ${mean.toFixed(2)} | Max: ${nums[nums.length - 1].toFixed(2)} | Std: ${std.toFixed(2)}`;
+      if (Math.abs(mean - med) > std * 0.5 && std > 0) alerts.push(`Column <strong>${col}</strong> shows noticeable skewness (Mean ${mean.toFixed(2)} vs Median ${med.toFixed(2)}) — prefer median &amp; log/IQR scaling.`);
+    } else {
+      const freq = {};
+      nonNull.forEach(v => freq[v] = (freq[v] || 0) + 1);
+      const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join(", ");
+      summary = `Top values: ${top || "—"}`;
+    }
+    if (missPct > 10) alerts.push(`Column <strong>${col}</strong> has <strong>${missPct.toFixed(1)}% missing values</strong> — evaluate imputation vs. missingness indicator.`);
+
+    colRowsHtml.push(`
+      <tr>
+        <td><strong>${col}</strong></td>
+        <td><span class="tag ${isNum ? "tag-info" : "tag-warn"}">${isNum ? "Numeric" : "Categorical/Text"}</span></td>
+        <td>${nonNull.length.toLocaleString()}</td>
+        <td>${miss.toLocaleString()}</td>
+        <td>${missPct.toFixed(1)}%</td>
+        <td>${uniq.toLocaleString()}</td>
+        <td style="font-size:0.78rem;">${summary}</td>
+      </tr>
+    `);
+  });
+
+  const overallMiss = totalCells ? ((totalMissing / totalCells) * 100).toFixed(2) : "0.00";
+  document.getElementById("lampKpis").innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Active Dataset</div><div class="kpi-val" style="font-size:1.05rem;">${name}</div><div class="kpi-note">100% Local Browser Analysis</div></div>
+    <div class="kpi-card"><div class="kpi-label">Dimensions (R × C)</div><div class="kpi-val">${nRows.toLocaleString()} × ${nCols}</div><div class="kpi-note">${numericCols} Numeric • ${nCols - numericCols} Categorical</div></div>
+    <div class="kpi-card"><div class="kpi-label">Overall Completeness</div><div class="kpi-val">${(100 - Number(overallMiss)).toFixed(2)}%</div><div class="kpi-note">${totalMissing.toLocaleString()} Missing Cells (${overallMiss}%)</div></div>
+    <div class="kpi-card"><div class="kpi-label">Diagnostic Alerts</div><div class="kpi-val">${alerts.length}</div><div class="kpi-note">Automated Quality Checks</div></div>
+  `;
+  document.getElementById("lampAdvice").innerHTML = alerts.length
+    ? `<ul style="margin-left:18px; line-height:1.7;">${alerts.map(a => `<li>${a}</li>`).join("")}</ul>`
+    : `<span style="color:#6ee7b7;">✅ Dataset appears structurally clean with low missingness and balanced distributions. Ready for EDA &amp; Modeling!</span>`;
+  document.querySelector("#lampTable tbody").innerHTML = colRowsHtml.join("");
+  document.getElementById("lampResults").style.display = "block";
+}
+
+/* ============================================================================
+   8. AI ANALYTICS MENTOR CHAT (GROUNDED KNOWLEDGE BASE)
+   ============================================================================ */
+const aiPanel = document.getElementById("aiPanel");
+document.getElementById("aiToggle").addEventListener("click", () => aiPanel.classList.toggle("open"));
+document.getElementById("aiClose").addEventListener("click", () => aiPanel.classList.remove("open"));
+
+function getAiReply(q) {
+  const s = q.toLowerCase();
+  if (s.includes("currency") || s.includes("budget") || s.includes("korea") || s.includes("hungary"))
+    return "💱 <strong>Budget Currency Trap:</strong> In Movie_Data.xlsx, Budget is NOT standardized to USD. South Korea averages 1.38B (KRW), Hungary 1.26B (HUF), Japan 350.6M (JPY), Thailand 227.3M (THB), and India 98.0M (INR). Always normalize currency before cross-country ROI modeling!";
+  if (s.includes("growth"))
+    return "🧭 <strong>Growth Feature:</strong> Exclusive to <code>All_Dataset</code>: Low = 1916–1965 (116 films), Medium = 1966–1985 (314), High = 1986–2016 (4,505), and 107 NaNs matching missing Year rows.";
+  if (s.includes("facebook") || s.includes("social") || s.includes("likes"))
+    return "📱 <strong>Facebook Ecosystem:</strong> Movie_Data.xlsx contains 6 Facebook features (Director, Actor 1–3, Cast Total, Movie Likes). Avg Movie Likes jumped <strong>7.9×</strong> from 2,426 (2000s) to 19,259 (2010s) — a textbook era confounder!";
+  if (s.includes("missing") || s.includes("null"))
+    return "🧩 <strong>Missingness Audit:</strong> Highest nulls in <code>Gross Earnings</code> (883, 17.51%), <code>Budget</code> (491, 9.74%), <code>Aspect Ratio</code> (328, 6.51%), and <code>Content Rating</code> (302, 5.99%). <code>IMDB Score</code>, <code>User Votes</code>, and <code>Genres</code> have 0 nulls.";
+  if (s.includes("dup") || s.includes("clean") || s.includes("typo") || s.includes("crtiics"))
+    return "🧹 <strong>Data Hygiene Findings:</strong> 45 exact duplicate rows, 127 duplicate titles (e.g., <em>Alice in Wonderland</em> 2010), trailing non-breaking spaces (<code>\\xa0</code>), typo column <code>Reviews by Crtiics</code>, and dirty Country values (<code>Official site</code>, <code>New Line</code>).";
+  if (s.includes("india"))
+    return "🇮🇳 <strong>India in Movie_Data.xlsx:</strong> 34 films, Avg IMDB <strong>6.53</strong>, Avg Duration <strong>139.39 min</strong> (longest among major cinema nations), Avg Gross $2.12M, Total Votes 518,283, and raw INR-influenced Avg Budget 97.97M.";
+  if (s.includes("aspect") || s.includes("poster") || s.includes("face"))
+    return "🎞️ <strong>Overlooked Visual Features:</strong> <code>Aspect Ratio</code> (328 nulls) charts cinema's evolution from 1.33/1.37 Academy format to 1.85/2.35 widescreen. <code>Facenumber in posters</code> (13 nulls, 0–8+ faces) enables testing visual poster design vs. audience reach.";
+  if (s.includes("faculty") || s.includes("teach") || s.includes("roadmap"))
+    return "🎓 <strong>Teaching &amp; Roadmap:</strong> Visit Screen-04 for the 6-stage Aspirant Roadmap and Screen-05 for the 8-step Faculty Pedagogy Workflow with live Pandas code tailored to Movie_Data.xlsx.";
+  if (s.includes("developer") || s.includes("prof") || s.includes("kasture") || s.includes("contact"))
+    return "👨‍🏫 Developed by <strong>Prof. Madhukar Kasture</strong> (AI Expert, Professor Emeritus, Dept. of Mathematics, JSPM University Pune). Contact: <strong>mkasture1963@gmail.com</strong> | WA/Call: <strong>7588170180</strong>.";
+  return "💡 Great question! Try asking specifically about <em>currency</em>, <em>growth</em>, <em>facebook</em>, <em>missing values</em>, <em>duplicates</em>, <em>India</em>, <em>aspect ratio</em>, <em>posters</em>, or <em>faculty workflow</em> — or open Screen-06 to profile any CSV file!";
+}
+
+function sendAi() {
+  const inp = document.getElementById("aiInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const box = document.getElementById("aiMessages");
+  box.innerHTML += `<div class="ai-msg user">${txt.replace(/</g, "&lt;")}</div>`;
+  box.innerHTML += `<div class="ai-msg bot">${getAiReply(txt)}</div>`;
+  inp.value = "";
+  box.scrollTop = box.scrollHeight;
+}
+document.getElementById("aiSend").addEventListener("click", sendAi);
+document.getElementById("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") sendAi(); });
+
+/* Copy helper for Gratitude screen */
+function copyText(txt, btn) {
+  navigator.clipboard?.writeText(txt);
+  const orig = btn.textContent;
+  btn.textContent = "✅ Copied!";
+  setTimeout(() => btn.textContent = orig, 1500);
+}
+
+/* ============================================================================
+   9. INITIALIZE ALL SCREENS
+   ============================================================================ */
+renderCountrySpotlight();
+renderCountryFlags();
+populateDecadeTable();
+populateFeatureTable();
+renderRoadmap();
+renderWorkflow();
+drawGlobe();
+</script>
+</body>
+</html>
